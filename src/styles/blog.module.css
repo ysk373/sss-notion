@@ -107,7 +107,11 @@
   margin: 0;
   padding: 1rem;
   min-height: 380px;
-  background: linear-gradient(135deg, rgba(214, 230, 246, 0.42), rgba(246, 231, 220, 0.34));
+  background: linear-gradient(
+    135deg,
+    rgba(214, 230, 246, 0.42),
+    rgba(246, 231, 220, 0.34)
+  );
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
   backdrop-filter: blur(16px) saturate(1.2);
   border-radius: 12px;
