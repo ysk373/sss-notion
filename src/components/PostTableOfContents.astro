@@ -8,7 +8,7 @@ export interface Props {
 
 const { blocks } = Astro.props
 
-const collectHeadings = (items: interfaces.Block[]): interfaces.Block[] =>
+export const collectTocBlocks = (items: interfaces.Block[]): interfaces.Block[] =>
   items.flatMap((block) => {
     const children = [
       ...(block.ColumnList?.Columns.flatMap(
@@ -29,35 +29,38 @@ const collectHeadings = (items: interfaces.Block[]): interfaces.Block[] =>
     const own = ['heading_1', 'heading_2', 'heading_3'].includes(block.Type)
       ? [block]
       : []
-    return own.concat(collectHeadings(children))
+    return own.concat(collectTocBlocks(children))
   })
 
-interface TocItem {
+export interface TocItem {
   id: string
   label: string
   level: number
 }
 
-const headings = collectHeadings(blocks)
-  .map((block): TocItem | null => {
-    const heading = block.Heading1 || block.Heading2 || block.Heading3
-    if (!heading) {
-      return null
-    }
-    const id = buildHeadingId(heading)
-    const label = heading.RichTexts.map(
-      (richText: interfaces.RichText) => richText.PlainText
-    )
-      .join('')
-      .trim()
-    if (!id || !label) {
-      return null
-    }
-    const level =
-      block.Type === 'heading_1' ? 1 : block.Type === 'heading_2' ? 2 : 3
-    return { id, label, level }
-  })
-  .filter((item): item is TocItem => item !== null)
+export const getTocHeadings = (items: interfaces.Block[]): TocItem[] =>
+  collectTocBlocks(items)
+    .map((block): TocItem | null => {
+      const heading = block.Heading1 || block.Heading2 || block.Heading3
+      if (!heading) {
+        return null
+      }
+      const id = buildHeadingId(heading)
+      const label = heading.RichTexts.map(
+        (richText: interfaces.RichText) => richText.PlainText
+      )
+        .join('')
+        .trim()
+      if (!id || !label) {
+        return null
+      }
+      const level =
+        block.Type === 'heading_1' ? 1 : block.Type === 'heading_2' ? 2 : 3
+      return { id, label, level }
+    })
+    .filter((item): item is TocItem => item !== null)
+
+const headings = getTocHeadings(blocks)
 
 const showToc = headings.length >= 2
 ---
@@ -137,6 +140,10 @@ const showToc = headings.length >= 2
 
 <style>
   .post-toc {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
     margin-bottom: 1.4rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--sss-border, #e5e7eb);
