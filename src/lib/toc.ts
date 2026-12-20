@@ -1,7 +1,9 @@
 import * as interfaces from './interfaces.ts'
 import { buildHeadingId } from './blog-helpers.ts'
 
-export const collectTocBlocks = (items: interfaces.Block[]): interfaces.Block[] =>
+export const collectTocBlocks = (
+  items: interfaces.Block[]
+): interfaces.Block[] =>
   items.flatMap((block) => {
     const children = [
       ...(block.ColumnList?.Columns.flatMap(
@@ -52,4 +54,3 @@ export const getTocHeadings = (items: interfaces.Block[]): TocItem[] =>
       return { id, label, level }
     })
     .filter((item): item is TocItem => item !== null)
-
