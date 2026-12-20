@@ -31,6 +31,7 @@ import BlogTagsLink from '../../components/BlogTagsLink.astro'
 import PostAuthorFooter from '../../components/PostAuthorFooter.astro'
 import SeriesHubNotice from '../../components/SeriesHubNotice.astro'
 import InvestmentDisclaimer from '../../components/InvestmentDisclaimer.astro'
+import PostTableOfContents from '../../components/PostTableOfContents.astro'
 import { resolveSeriesHub, isInvestmentPost } from '../../constants/series-hubs.ts'
 import {
   buildBlogPostingSchema,
@@ -173,6 +174,7 @@ const structuredData = [blogPosting, breadcrumb]
   </div>
 
   <div slot="aside" class={styles.aside}>
+    <PostTableOfContents blocks={blocks} />
     <BlogPostsLink
       heading="同じカテゴリの記事"
       posts={postsHavingSameTag.filter(
