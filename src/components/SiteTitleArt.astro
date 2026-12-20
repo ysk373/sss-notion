@@ -15,10 +15,64 @@ const TEXT_ART = [
   '    █     █     █     █   █   █   █ █   █   █  ',
   '█████ █████ █████ █████   █   █████ ████    █  ',
 ]
+
+const CELL_WIDTH = 3
+const CELL_HEIGHT = 5
+const ROW_GAP = 1
+const ROW_STEP = CELL_HEIGHT + ROW_GAP
+
+const cols = Math.max(...TEXT_ART.map((line) => line.length))
+const rows = TEXT_ART.length
+const width = cols * CELL_WIDTH
+const height = (rows - 1) * ROW_STEP + CELL_HEIGHT
+
+const cells = TEXT_ART.flatMap((line, row) =>
+  [...line.padEnd(cols)].flatMap((char, col) =>
+    char === '█'
+      ? [{ x: col * CELL_WIDTH, y: row * ROW_STEP }]
+      : []
+  )
+)
+
+// CSS の linear-gradient(100deg, ...) と同じ向き・長さのグラデーション線
+const angle = (100 * Math.PI) / 180
+const dirX = Math.sin(angle)
+const dirY = -Math.cos(angle)
+const gradientLength = Math.abs(width * dirX) + Math.abs(height * dirY)
+const round = (value: number) => Math.round(value * 100) / 100
+const gradientX1 = round(width / 2 - (dirX * gradientLength) / 2)
+const gradientY1 = round(height / 2 - (dirY * gradientLength) / 2)
+const gradientX2 = round(width / 2 + (dirX * gradientLength) / 2)
+const gradientY2 = round(height / 2 + (dirY * gradientLength) / 2)
 ---
 
 <a href={href} class="site-brand" aria-label={title}>
-  <pre class="site-title-art" aria-hidden="true">{TEXT_ART.join('\n')}</pre>
+  <svg
+    class="site-title-art"
+    viewBox={`0 0 ${width} ${height}`}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <linearGradient
+        id="site-title-gradient"
+        gradientUnits="userSpaceOnUse"
+        x1={gradientX1}
+        y1={gradientY1}
+        x2={gradientX2}
+        y2={gradientY2}
+      >
+        <stop offset="0%" stop-color="#0ea5e9" />
+        <stop offset="45%" stop-color="#007aff" />
+        <stop offset="100%" stop-color="#f472b6" />
+      </linearGradient>
+    </defs>
+    <g fill="url(#site-title-gradient)">
+      {cells.map(({ x, y }) => (
+        <rect x={x} y={y} width={CELL_WIDTH} height={CELL_HEIGHT} />
+      ))}
+    </g>
+  </svg>
   <span class="site-title-ja">
     {iconEmoji && <span class="site-title-icon" aria-hidden="true">{iconEmoji}</span>}
     {iconSrc && <img class="site-title-icon-img" src={iconSrc} alt="" />}
@@ -39,27 +93,11 @@ const TEXT_ART = [
   }
 
   .site-title-art {
-    margin: 0;
-    padding: 0;
-    max-width: 100%;
-    overflow: hidden;
-    font-family: var(--font-mono);
-    font-size: clamp(0.36rem, 1.7vw, 1.05rem);
-    line-height: 1.15;
-    letter-spacing: 0;
-    white-space: pre;
-    color: #007aff;
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
     user-select: none;
-  }
-
-  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-    .site-title-art {
-      background: linear-gradient(100deg, #0ea5e9 0%, #007aff 45%, #f472b6 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
   }
 
   .site-title-ja {
