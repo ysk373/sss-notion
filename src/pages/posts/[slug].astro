@@ -31,9 +31,8 @@ import BlogTagsLink from '../../components/BlogTagsLink.astro'
 import PostAuthorFooter from '../../components/PostAuthorFooter.astro'
 import SeriesHubNotice from '../../components/SeriesHubNotice.astro'
 import InvestmentDisclaimer from '../../components/InvestmentDisclaimer.astro'
-import PostTableOfContents, {
-  getTocHeadings,
-} from '../../components/PostTableOfContents.astro'
+import PostTableOfContents from '../../components/PostTableOfContents.astro'
+import { getTocHeadings } from '../../lib/toc.ts'
 import { resolveSeriesHub, isInvestmentPost } from '../../constants/series-hubs.ts'
 import {
   buildBlogPostingSchema,
