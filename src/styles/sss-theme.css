@@ -58,6 +58,36 @@ body {
   font-family: var(--font-sans);
 }
 
+/* ===== Frost field background ===== */
+html {
+  background-color: #dfe8f3;
+}
+
+/* body の背景画像＋白〜薄青のオーバーレイで本文の可読性を保つ */
+html body {
+  min-height: 100vh;
+  background-color: #e8eef6;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(244, 248, 255, 0.68) 55%,
+      rgba(222, 235, 250, 0.74) 100%
+    ),
+    url('/images/bg-frost.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* fixed が効きにくいモバイルではスクロール追従にしてレイアウト崩れを防ぐ */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html body {
+    background-attachment: scroll;
+  }
+}
+
 /* Link hover color */
 a:hover {
   color: var(--sss-primary-hover);

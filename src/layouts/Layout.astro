@@ -286,8 +286,17 @@ if (database.Icon && database.Icon.Type === 'file') {
     order: 1;
     width: 300px;
     padding: 20px 20px;
-    background-color: var(--sss-bg-secondary);
+    background-color: rgba(238, 241, 245, 0.78);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
     border-right: 1px solid var(--sss-border);
+  }
+  @supports not (
+    (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))
+  ) {
+    aside {
+      background-color: rgba(238, 241, 245, 0.96);
+    }
   }
   @media (max-width: 640px) {
     aside {
