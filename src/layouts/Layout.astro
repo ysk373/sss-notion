@@ -298,6 +298,13 @@ if (database.Icon && database.Icon.Type === 'file') {
       background-color: rgba(238, 241, 245, 0.96);
     }
   }
+  @media (prefers-reduced-transparency: reduce) {
+    aside {
+      background-color: #eef1f5;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
   @media (max-width: 640px) {
     aside {
       order: 2;
