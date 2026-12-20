@@ -15,6 +15,88 @@ const { blocks } = Astro.props
 
 <style>
   .post-body {
+    max-width: 42em;
     padding: 0.5rem 0;
+    color: #232b36;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    letter-spacing: -0.01em;
+  }
+
+  .post-body :global(p),
+  .post-body :global(ul),
+  .post-body :global(ol) {
+    color: inherit;
+    font-size: 1em;
+    line-height: 1.8;
+  }
+
+  .post-body :global(p) {
+    margin: 0.75em 0;
+    min-height: 0;
+  }
+
+  .post-body :global(ul),
+  .post-body :global(ol) {
+    margin: 0.75em 0;
+    padding-inline-start: 1.5em;
+  }
+
+  .post-body :global(li) {
+    margin: 0.3em 0;
+  }
+
+  .post-body :global(h3),
+  .post-body :global(h4),
+  .post-body :global(h5) {
+    color: #232b36;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+
+  .post-body :global(h3) {
+    margin: 2.2em 0 0.7em;
+  }
+
+  .post-body :global(h4) {
+    margin: 1.9em 0 0.6em;
+  }
+
+  .post-body :global(h5) {
+    margin: 1.6em 0 0.5em;
+  }
+
+  .post-body :global(blockquote) {
+    margin: 1.2em 0;
+    padding: 0.75em 1em;
+    border-left: 3px solid #8a9bb0;
+    border-radius: 0 8px 8px 0;
+    background: rgba(232, 238, 245, 0.55);
+    font-size: 1em;
+    line-height: 1.8;
+  }
+
+  .post-body :global(table) {
+    max-width: 100%;
+    color: #232b36;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .post-body :global(table th) {
+    background: #e9eef4;
+    font-weight: 700;
+  }
+
+  .post-body :global(table td),
+  .post-body :global(table th) {
+    border-color: #cfd8e3;
+    padding: 0.6rem 0.9rem;
+    line-height: 1.6;
+  }
+
+  .post-body :global(code) {
+    color: #a83a2e;
+    background: rgba(214, 224, 236, 0.45);
   }
 </style>
