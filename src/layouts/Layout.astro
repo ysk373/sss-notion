@@ -18,6 +18,7 @@ import '../styles/sss-theme.css'
 import GoogleAnalytics from '../components/GoogleAnalytics.astro'
 import SearchModal from '../components/SearchModal.astro'
 import SearchButton from '../components/SearchButton.astro'
+import SiteTitleArt from '../components/SiteTitleArt.astro'
 
 export interface Props {
   title: string
@@ -98,6 +99,15 @@ if (database.Icon && database.Icon.Type === 'file') {
     console.log('Invalid DB custom icon URL: ', database.Icon?.Url)
   }
 }
+
+const siteIconEmoji =
+  database.Icon && database.Icon.Type === 'emoji' && 'Emoji' in database.Icon
+    ? database.Icon.Emoji
+    : undefined
+const siteIconSrc =
+  database.Icon && database.Icon.Type === 'external' && 'Url' in database.Icon
+    ? database.Icon.Url
+    : customIconURL
 ---
 
 <!doctype html>
@@ -171,32 +181,12 @@ if (database.Icon && database.Icon.Type === 'file') {
           <div class="content">
             <header>
               <h1>
-                <a href={getNavLink('/')}>
-                  {
-                    database.Icon && database.Icon.Type === 'emoji' ? (
-                      <>
-                        <span>{database.Icon.Emoji}</span>
-                        {database.Title}
-                      </>
-                    ) : database.Icon && database.Icon.Type === 'external' ? (
-                      <>
-                        <img src={database.Icon.Url} alt={`${database.Title}のアイコン`} />
-                        {database.Title}
-                      </>
-                    ) : database.Icon && database.Icon.Type === 'file' ? (
-                      <>
-                        <img
-                          src={customIconURL}
-                          class="custom-icon"
-                          alt={`${database.Title}のアイコン`}
-                        />
-                        {database.Title}
-                      </>
-                    ) : (
-                      database.Title
-                    )
-                  }
-                </a>
+                <SiteTitleArt
+                  title={database.Title}
+                  href={getNavLink('/')}
+                  iconEmoji={siteIconEmoji}
+                  iconSrc={siteIconSrc}
+                />
               </h1>
               <div class="description">
                 {database.Description}
@@ -344,25 +334,6 @@ if (database.Icon && database.Icon.Type === 'file') {
   }
   main header h1 a:hover {
     color: inherit;
-  }
-  main header h1 a span,
-  main header h1 a img {
-    display: inline-block;
-    font-size: 1.1em;
-  }
-  main header h1 a span {
-    margin-right: 0.3em;
-    margin-left: -0.1rem;
-  }
-  main header h1 a img {
-    width: 1.2em;
-    height: 1.2em;
-    margin-right: 0.2em;
-    margin-left: -0.3rem;
-    vertical-align: sub;
-  }
-  main header h1 a img.custom-icon {
-    border-radius: var(--radius);
   }
 
   main header div.description {

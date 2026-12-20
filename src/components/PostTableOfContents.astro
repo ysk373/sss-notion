@@ -1,0 +1,195 @@
+---
+import * as interfaces from '../lib/interfaces.ts'
+import { buildHeadingId } from '../lib/blog-helpers.ts'
+
+export interface Props {
+  blocks: interfaces.Block[]
+}
+
+const { blocks } = Astro.props
+
+const collectHeadings = (items: interfaces.Block[]): interfaces.Block[] =>
+  items.flatMap((block) => {
+    const children = [
+      ...(block.ColumnList?.Columns.flatMap(
+        (column) => column.Children ?? []
+      ) ?? []),
+      ...(block.Paragraph?.Children ?? []),
+      ...(block.BulletedListItem?.Children ?? []),
+      ...(block.NumberedListItem?.Children ?? []),
+      ...(block.ToDo?.Children ?? []),
+      ...(block.Quote?.Children ?? []),
+      ...(block.Callout?.Children ?? []),
+      ...(block.SyncedBlock?.Children ?? []),
+      ...(block.Toggle?.Children ?? []),
+      ...(block.Heading1?.Children ?? []),
+      ...(block.Heading2?.Children ?? []),
+      ...(block.Heading3?.Children ?? []),
+    ]
+    const own = ['heading_1', 'heading_2', 'heading_3'].includes(block.Type)
+      ? [block]
+      : []
+    return own.concat(collectHeadings(children))
+  })
+
+interface TocItem {
+  id: string
+  label: string
+  level: number
+}
+
+const headings = collectHeadings(blocks)
+  .map((block): TocItem | null => {
+    const heading = block.Heading1 || block.Heading2 || block.Heading3
+    if (!heading) {
+      return null
+    }
+    const id = buildHeadingId(heading)
+    const label = heading.RichTexts.map(
+      (richText: interfaces.RichText) => richText.PlainText
+    )
+      .join('')
+      .trim()
+    if (!id || !label) {
+      return null
+    }
+    const level =
+      block.Type === 'heading_1' ? 1 : block.Type === 'heading_2' ? 2 : 3
+    return { id, label, level }
+  })
+  .filter((item): item is TocItem => item !== null)
+
+const showToc = headings.length >= 2
+---
+
+{
+  showToc && (
+    <nav class="post-toc" aria-label="目次" data-post-toc>
+      <h2>目次</h2>
+      <ol>
+        {headings.map((item) => (
+          <li class={`level-${item.level}`}>
+            <a href={`#${item.id}`}>{item.label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<script>
+  const toc = document.querySelector('[data-post-toc]')
+  if (toc) {
+    const pairs = []
+    for (const link of toc.querySelectorAll('a[href^="#"]')) {
+      let id = (link.getAttribute('href') || '').slice(1)
+      try {
+        id = decodeURIComponent(id)
+      } catch {
+        // keep raw id
+      }
+      const heading = id ? document.getElementById(id) : null
+      if (heading) {
+        pairs.push({ link, heading })
+      }
+    }
+
+    if (pairs.length > 0) {
+      const visible = new Set()
+      const update = () => {
+        let current = null
+        for (const pair of pairs) {
+          if (visible.has(pair.heading.id)) {
+            current = pair
+            break
+          }
+        }
+        for (const pair of pairs) {
+          const active = pair === current
+          pair.link.classList.toggle('is-active', active)
+          if (active) {
+            pair.link.setAttribute('aria-current', 'location')
+          } else {
+            pair.link.removeAttribute('aria-current')
+          }
+        }
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              visible.add(entry.target.id)
+            } else {
+              visible.delete(entry.target.id)
+            }
+          }
+          update()
+        },
+        { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+      )
+      for (const pair of pairs) {
+        observer.observe(pair.heading)
+      }
+    }
+  }
+</script>
+
+<style>
+  .post-toc {
+    margin-bottom: 1.4rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--sss-border, #e5e7eb);
+  }
+  .post-toc h2 {
+    margin: 0;
+    padding-left: 0.4rem;
+    color: #777;
+    font-size: 0.95rem;
+  }
+  .post-toc ol {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .post-toc li {
+    margin: 0;
+  }
+  .post-toc a {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: #4b5563;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .post-toc a:hover {
+    color: var(--sss-primary, #007aff);
+    background-color: rgba(0, 122, 255, 0.06);
+  }
+  .post-toc a.is-active {
+    color: var(--sss-primary, #007aff);
+    border-left-color: var(--sss-primary, #007aff);
+    background-color: rgba(0, 122, 255, 0.09);
+    font-weight: 600;
+  }
+  .post-toc .level-2 a {
+    padding-left: 1rem;
+  }
+  .post-toc .level-3 a {
+    padding-left: 1.6rem;
+    font-size: 0.8rem;
+  }
+  @media (max-width: 640px) {
+    .post-toc {
+      display: none;
+    }
+  }
+</style>
