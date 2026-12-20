@@ -58,18 +58,19 @@ body {
   font-family: var(--font-sans);
 }
 
-/* ===== Water surface background (light blue + wave layers) ===== */
+/* ===== Zen garden background (sand + ripple rings) ===== */
 html {
-  background-color: var(--sss-bg);
-  background-image: linear-gradient(
-    180deg,
-    #e8f3ff 0%,
-    #f5f9fd 45%,
-    #e9f3fb 100%
-  );
+  background-color: #f3ecdf;
+  background-image:
+    radial-gradient(
+      1200px 700px at 15% 0%,
+      #faf6ec 0%,
+      rgba(250, 246, 236, 0) 70%
+    ),
+    linear-gradient(180deg, #f6f0e4 0%, #eee4d2 100%);
 }
 
-/* Keep Layout.astro's body background from hiding the wave layers */
+/* Keep Layout.astro's body background from hiding the background layers */
 html body {
   background: transparent;
 }
@@ -81,47 +82,43 @@ html body::after {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-repeat: repeat-x;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
-/* Layer 1 & 2: far and mid waves */
+/* Ripple rings: multiple centers tiled across the sand */
 html body::before {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='320' viewBox='0 0 1200 320'%3E%3Cpath d='M0 160C200 60 400 260 600 160C800 60 1000 260 1200 160V320H0Z' fill='%23007aff' fill-opacity='0.05'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='320' viewBox='0 0 1200 320'%3E%3Cpath d='M0 200C200 100 400 300 600 200C800 100 1000 300 1200 200V320H0Z' fill='%23007aff' fill-opacity='0.06'/%3E%3C/svg%3E");
-  background-position:
-    0 bottom,
-    0 bottom;
-  background-size:
-    1200px 300px,
-    1200px 220px;
-  animation: sss-wave-drift 80s linear infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800' viewBox='0 0 800 800'%3E%3Cg fill='none' stroke='%23a3937a' stroke-width='1.5' stroke-opacity='0.55'%3E%3Ccircle cx='200' cy='200' r='24'/%3E%3Ccircle cx='200' cy='200' r='48'/%3E%3Ccircle cx='200' cy='200' r='72'/%3E%3Ccircle cx='200' cy='200' r='96'/%3E%3Ccircle cx='200' cy='200' r='120'/%3E%3Ccircle cx='200' cy='200' r='144'/%3E%3Ccircle cx='200' cy='200' r='168'/%3E%3Ccircle cx='600' cy='580' r='20'/%3E%3Ccircle cx='600' cy='580' r='40'/%3E%3Ccircle cx='600' cy='580' r='60'/%3E%3Ccircle cx='600' cy='580' r='80'/%3E%3Ccircle cx='600' cy='580' r='100'/%3E%3Ccircle cx='600' cy='580' r='120'/%3E%3Ccircle cx='600' cy='580' r='140'/%3E%3Ccircle cx='600' cy='580' r='160'/%3E%3Ccircle cx='140' cy='640' r='20'/%3E%3Ccircle cx='140' cy='640' r='44'/%3E%3Ccircle cx='140' cy='640' r='68'/%3E%3Ccircle cx='140' cy='640' r='92'/%3E%3Ccircle cx='140' cy='640' r='116'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 800px 800px;
+  opacity: 0.5;
+  transform-origin: center;
+  animation: sss-ripple-breathe 26s ease-in-out infinite alternate;
 }
 
-/* Layer 3: near wave, opposite direction */
+/* Subtle stone motif in corners (abstract ellipse gradients) */
 html body::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='320' viewBox='0 0 1200 320'%3E%3Cpath d='M0 240C200 140 400 340 600 240C800 140 1000 340 1200 240V320H0Z' fill='%23007aff' fill-opacity='0.05'/%3E%3C/svg%3E");
-  background-position: 0 bottom;
-  background-size: 1200px 160px;
-  animation: sss-wave-drift-reverse 110s linear infinite;
+  background-image:
+    radial-gradient(
+      ellipse 34% 22% at 88% 12%,
+      rgba(120, 108, 90, 0.16),
+      rgba(120, 108, 90, 0.05) 55%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 22% 14% at 10% 88%,
+      rgba(120, 108, 90, 0.1),
+      transparent 70%
+    );
 }
 
-@keyframes sss-wave-drift {
+@keyframes sss-ripple-breathe {
   from {
-    transform: translate3d(0, 0, 0);
+    transform: scale(1);
+    opacity: 0.42;
   }
   to {
-    transform: translate3d(-1200px, 0, 0);
-  }
-}
-
-@keyframes sss-wave-drift-reverse {
-  from {
-    transform: translate3d(-1200px, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
+    transform: scale(1.035);
+    opacity: 0.62;
   }
 }
 
